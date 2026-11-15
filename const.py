@@ -90,6 +90,11 @@ OAUTH2_ONBOARDING_SCOPES = (
 )
 SERVICE_REMOTE_ACCESS = 'remote_access'
 SERVICE_REMOTE_ACCESS_MCP = 'remote_access_mcp'
+# Connects an existing Security Access (created in the portal); never provisions.
+SERVICE_SECURITY_ACCESS = 'security_access'
+OAUTH2_SECURITY_ACCESS_SCOPES = (
+    'workspace:read security-access:read security-access:tunnel'
+)
 CONF_SERVICE_KIND = 'service_kind'
 API_PATH_ONBOARDING = '/api/smarthome/onboarding'
 API_PATH_ONBOARDING_OPTIONS = '/api/smarthome/onboarding/options'

@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import aiohttp
 
-from custom_components.woow_paas_smart_home.api_client import (
+from custom_components.apporo_home_connect.api_client import (
     ApiError,
     AuthenticationError,
     InstanceGoneError,
@@ -20,7 +20,7 @@ from custom_components.woow_paas_smart_home.api_client import (
     WoowPaasApiClient,
     api_error_for,
 )
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect.const import (
     DOMAIN,
     PRODUCT_SECURITY_ACCESS,
     PRODUCT_SMART_HOME,
@@ -28,14 +28,14 @@ from custom_components.woow_paas_smart_home.const import (
     McpIntegrationState,
     TunnelStatus,
 )
-from custom_components.woow_paas_smart_home.coordinator import (
+from custom_components.apporo_home_connect.coordinator import (
     RouteInfo,
     TunnelCoordinator,
     TunnelStatusData,
     async_get_ha_mcp_webhook_id,
     instance_deleted_issue_id,
 )
-from custom_components.woow_paas_smart_home.sensor import TunnelStatusSensor
+from custom_components.apporo_home_connect.sensor import TunnelStatusSensor
 from freezegun.api import FrozenDateTimeFactory
 import pytest
 
@@ -282,7 +282,7 @@ async def test_mcp_detection_failure_drops_previous_url(
         mcp_webhook_id="old_synthetic_key",
     )
     monkeypatch.setattr(
-        "custom_components.woow_paas_smart_home.coordinator.async_detect_ha_mcp_state",
+        "custom_components.apporo_home_connect.coordinator.async_detect_ha_mcp_state",
         AsyncMock(side_effect=RuntimeError("incompatible component")),
     )
     data = await coord._async_update_data()
@@ -857,7 +857,7 @@ async def test_repeated_404_creates_issue_once_and_warns_once(
     )
     create = MagicMock(wraps=ir.async_create_issue)
     monkeypatch.setattr(
-        "custom_components.woow_paas_smart_home.coordinator.ir.async_create_issue",
+        "custom_components.apporo_home_connect.coordinator.ir.async_create_issue",
         create,
     )
 
@@ -1047,7 +1047,7 @@ async def test_inflight_mcp_detection_uses_current_local_state(
         return McpIntegrationState.NOT_INSTALLED
 
     monkeypatch.setattr(
-        "custom_components.woow_paas_smart_home.coordinator.async_detect_ha_mcp_state",
+        "custom_components.apporo_home_connect.coordinator.async_detect_ha_mcp_state",
         detect,
     )
     api = MagicMock()

@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.woow_paas_smart_home import (
+from custom_components.apporo_home_connect import (
     _TUNNEL_RETRY_INITIAL,
     _TUNNEL_RETRY_MAX,
     _async_start_tunnel_with_retry,

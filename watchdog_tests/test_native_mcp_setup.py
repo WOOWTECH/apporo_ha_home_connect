@@ -11,9 +11,9 @@ import zipfile
 
 import pytest
 
-from custom_components.woow_paas_smart_home import mcp_setup as setup
-from custom_components.woow_paas_smart_home.const import McpIntegrationState
-from custom_components.woow_paas_smart_home.coordinator import (
+from custom_components.apporo_home_connect import mcp_setup as setup
+from custom_components.apporo_home_connect.const import McpIntegrationState
+from custom_components.apporo_home_connect.coordinator import (
     async_detect_ha_mcp_state, async_get_ha_mcp_webhook_id,
 )
 

@@ -12,8 +12,8 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import http as helpers_http
 
-from custom_components.woow_paas_smart_home.const import WOOW_AUTH_CALLBACK_PATH
-from custom_components.woow_paas_smart_home.oauth2 import create_implementation
+from custom_components.apporo_home_connect.const import WOOW_AUTH_CALLBACK_PATH
+from custom_components.apporo_home_connect.oauth2 import create_implementation
 
 
 def _request_with_base(base: str) -> MagicMock:

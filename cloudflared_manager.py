@@ -22,7 +22,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 _LOGGER = logging.getLogger(__name__)
 
 # Default install directory relative to HA config dir
-_DEFAULT_INSTALL_DIR = ".woow_paas_smart_home"
+_DEFAULT_INSTALL_DIR = ".apporo_home_connect"
 
 # Binary filename after extraction / download
 _BINARY_NAME = "cloudflared"
@@ -88,7 +88,7 @@ class CloudflaredManager:
         Args:
             hass: Home Assistant instance.
             install_dir: Directory to store cloudflared binary.
-                         Defaults to ``{config_dir}/.woow_paas_smart_home/``.
+                         Defaults to ``{config_dir}/.apporo_home_connect/``.
 
         """
         self.hass = hass

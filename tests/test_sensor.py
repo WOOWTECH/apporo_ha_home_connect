@@ -10,7 +10,7 @@ from __future__ import annotations
 import types
 from unittest.mock import MagicMock
 
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect.const import (
     CONF_PRODUCT_TYPE,
     DOMAIN,
     PRODUCT_SECURITY_ACCESS,
@@ -18,11 +18,11 @@ from custom_components.woow_paas_smart_home.const import (
     McpIntegrationState,
     TunnelStatus,
 )
-from custom_components.woow_paas_smart_home.coordinator import (
+from custom_components.apporo_home_connect.coordinator import (
     RouteInfo,
     TunnelStatusData,
 )
-from custom_components.woow_paas_smart_home.sensor import (
+from custom_components.apporo_home_connect.sensor import (
     McpConnectUrlSensor,
     McpStatusSensor,
     RouteUrlSensor,

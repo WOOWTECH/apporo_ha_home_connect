@@ -23,8 +23,10 @@ import unittest
 
 import voluptuous as vol
 
-DOMAIN = "woow_paas_smart_home"
-MIRROR = "WOOWTECH/Woow_ha_paas_smart_home_connect"
+DOMAIN = "apporo_home_connect"
+# Public GitHub repository HACS installs from (custom repository URL).
+MIRROR = "WOOWTECH/apporo_ha_home_connect"
+DOCUMENTATION = "https://www.apporo.ai"
 
 
 def unavailable(*args, **kwargs):
@@ -136,7 +138,7 @@ class MetadataTests(unittest.TestCase):
     def test_hacs_manifest_schema_and_readme(self):
         metadata = json.loads(FILES["hacs.json"])
         Schemas.HACS_MANIFEST_JSON_SCHEMA(metadata)
-        self.assertEqual(metadata["name"], "Woow PaaS Smart Home")
+        self.assertEqual(metadata["name"], "Apporo Home Connect")
         self.assertIs(metadata["content_in_root"], True)
         self.assertIs(metadata["render_readme"], True)
         self.assertIn("README.md", FILES)
@@ -148,7 +150,7 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(manifest["domain"], DOMAIN)
         if ARGS.expected_version:
             self.assertEqual(manifest["version"], ARGS.expected_version)
-        self.assertEqual(manifest["documentation"], f"https://github.com/{MIRROR}")
+        self.assertEqual(manifest["documentation"], DOCUMENTATION)
         self.assertEqual(manifest["issue_tracker"], f"https://github.com/{MIRROR}/issues")
 
     def test_missing_or_false_root_flag_is_rejected_by_real_loader(self):

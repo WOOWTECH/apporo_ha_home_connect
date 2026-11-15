@@ -13,9 +13,9 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import http
 
-from custom_components.woow_paas_smart_home import config_flow as cf
-from custom_components.woow_paas_smart_home.api_client import ApiError
-from custom_components.woow_paas_smart_home.config_flow import (
+from custom_components.apporo_home_connect import config_flow as cf
+from custom_components.apporo_home_connect.api_client import ApiError
+from custom_components.apporo_home_connect.config_flow import (
     ConfigFlow,
     _is_companion_app,
     _request_user_agent,
@@ -87,7 +87,7 @@ async def test_async_step_user_routes_browser_to_web_flow(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        "custom_components.woow_paas_smart_home.config_flow.mcp_supported", lambda: True
+        "custom_components.apporo_home_connect.config_flow.mcp_supported", lambda: True
     )
     hass.http = MagicMock()
     flow = ConfigFlow()
@@ -123,7 +123,7 @@ async def test_mcp_unsupported_ha_stops_before_oauth(
     flow = ConfigFlow()
     flow.hass = hass
     monkeypatch.setattr(
-        "custom_components.woow_paas_smart_home.config_flow.mcp_supported", lambda: False
+        "custom_components.apporo_home_connect.config_flow.mcp_supported", lambda: False
     )
     result = await flow.async_step_user({"service_kind": "remote_access_mcp"})
     assert result["type"] == "abort"
@@ -230,4 +230,4 @@ async def test_device_finish_reuses_oauth_create_entry(
     create_entry.assert_awaited_once()
     passed = create_entry.await_args.args[0]
     assert passed["token"] == {"access_token": "at", "expires_at": 1}
-    assert passed["auth_implementation"] == "woow_paas_smart_home"
+    assert passed["auth_implementation"] == "apporo_home_connect"

@@ -1,4 +1,4 @@
-"""Test wiring for the woow_paas_smart_home component repo.
+"""Test wiring for the apporo_home_connect component repo.
 
 Makes the package importable in isolation. Uses the installed
 pytest-homeassistant-custom-component fixtures when available, otherwise
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 # config/ holds the custom_components package; put it on sys.path so
-# `import custom_components.woow_paas_smart_home` resolves.
+# `import custom_components.apporo_home_connect` resolves.
 _CONFIG_DIR = Path(__file__).resolve().parents[3]
 if str(_CONFIG_DIR) not in sys.path:
     sys.path.insert(0, str(_CONFIG_DIR))

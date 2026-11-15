@@ -11,9 +11,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.core import HomeAssistant
 
-from custom_components.woow_paas_smart_home import async_setup
-from custom_components.woow_paas_smart_home.config_flow import ConfigFlow
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect import async_setup
+from custom_components.apporo_home_connect.config_flow import ConfigFlow
+from custom_components.apporo_home_connect.const import (
     DATA_CALLBACK_VIEW_REGISTERED,
 )
 

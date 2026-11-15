@@ -2,7 +2,7 @@
 
 不用 HA core 的 test fixtures；平台 API 與 manager 為假物件，沒有真 token、真隧道、
 真 Cloudflare。跟 test_native_entry_unload.py 一樣，從拋棄式目錄以
-``custom_components/woow_paas_smart_home`` 在 PYTHONPATH 上執行。
+``custom_components/apporo_home_connect`` 在 PYTHONPATH 上執行。
 """
 from __future__ import annotations
 
@@ -18,23 +18,23 @@ from homeassistant.config_entries import ConfigEntries, ConfigEntry, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.woow_paas_smart_home import (
+from custom_components.apporo_home_connect import (
     WoowRuntimeData,
     async_unload_entry,
 )
-from custom_components.woow_paas_smart_home import coordinator as coordinator_module
-from custom_components.woow_paas_smart_home.api_client import (
+from custom_components.apporo_home_connect import coordinator as coordinator_module
+from custom_components.apporo_home_connect.api_client import (
     ApiError,
     InstanceGoneError,
 )
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect.const import (
     DOMAIN,
     PRODUCT_SECURITY_ACCESS,
     PRODUCT_SMART_HOME,
     TunnelStatus,
 )
-from custom_components.woow_paas_smart_home.coordinator import TunnelCoordinator
-from custom_components.woow_paas_smart_home.sensor import TunnelStatusSensor
+from custom_components.apporo_home_connect.coordinator import TunnelCoordinator
+from custom_components.apporo_home_connect.sensor import TunnelStatusSensor
 
 DELAY = 0.05
 

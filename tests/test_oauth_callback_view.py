@@ -16,10 +16,10 @@ from homeassistant.data_entry_flow import FlowResultType, UnknownFlow
 from homeassistant.helpers import http
 from homeassistant.helpers.config_entry_oauth2_flow import _encode_jwt
 
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect.const import (
     DATA_CALLBACK_VIEW_REGISTERED,
 )
-from custom_components.woow_paas_smart_home.oauth_callback_view import (
+from custom_components.apporo_home_connect.oauth_callback_view import (
     WoowOAuth2CallbackView,
     async_register_woow_callback_view,
 )
@@ -186,9 +186,20 @@ async def test_register_view_is_idempotent(hass: HomeAssistant) -> None:
     assert hass.data.get(DATA_CALLBACK_VIEW_REGISTERED) is True
 
 
+async def test_woow_integration_flag_does_not_skip_our_view(hass: HomeAssistant) -> None:
+    """The WOOW integration guards the same callback path with its own flag."""
+    hass.http = MagicMock()
+    hass.data["woow_paas_smart_home_callback_view_registered"] = True
+
+    async_register_woow_callback_view(hass)
+
+    hass.http.register_view.assert_called_once()
+    assert hass.data.get(DATA_CALLBACK_VIEW_REGISTERED) is True
+
+
 def test_rendered_page_matches_woowtech_brand_and_truthful_status() -> None:
     """官網色彩、MDI 與完成設定前的正確授權狀態。"""
-    from custom_components.woow_paas_smart_home.oauth_callback_view import _render_page
+    from custom_components.apporo_home_connect.oauth_callback_view import _render_page
 
     success = _render_page("success")
     pending = _render_page("pending")
@@ -208,7 +219,7 @@ def test_rendered_page_matches_woowtech_brand_and_truthful_status() -> None:
 
 def test_render_page_auto_return_mode_toggle() -> None:
     """instant/linger 切換注入為 JS 全域 WOOW_INSTANT / WOOW_LINGER。"""
-    from custom_components.woow_paas_smart_home.oauth_callback_view import _render_page
+    from custom_components.apporo_home_connect.oauth_callback_view import _render_page
 
     # 預設（const = linger, 3s）：不在載入即關，倒數可見。
     default = _render_page("success")
@@ -226,7 +237,7 @@ def test_render_page_auto_return_mode_toggle() -> None:
 
 def test_return_is_bound_to_current_ha_origin() -> None:
     """舊瀏覽器儲存的網址不會把授權結果導到另一台 HA。"""
-    from custom_components.woow_paas_smart_home.oauth_callback_view import _render_page
+    from custom_components.apporo_home_connect.oauth_callback_view import _render_page
 
     success = _render_page("success")
     assert "var haUrl=location.origin;" in success

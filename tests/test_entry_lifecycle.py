@@ -21,12 +21,12 @@ except ImportError:  # 在 HA core 樹內執行（見 conftest.py）
     from tests.common import MockConfigEntry
     from tests.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.woow_paas_smart_home import (
+from custom_components.apporo_home_connect import (
     WoowRuntimeData,
     async_remove_entry,
     async_setup,
 )
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect.const import (
     API_BASE_URL,
     DOMAIN,
     OAUTH2_CLIENT_ID,
@@ -34,7 +34,7 @@ from custom_components.woow_paas_smart_home.const import (
     PRODUCT_SMART_HOME,
     TunnelStatus,
 )
-from custom_components.woow_paas_smart_home.coordinator import (
+from custom_components.apporo_home_connect.coordinator import (
     TunnelCoordinator,
     TunnelStatusData,
     instance_deleted_issue_id,
@@ -65,7 +65,7 @@ def _entry(hass: HomeAssistant, refresh: str, access: str = "acc") -> MockConfig
 def _no_binary_cleanup(monkeypatch: pytest.MonkeyPatch) -> None:
     """最後一個 entry 移除時會清 cloudflared 二進位；測試裡不碰檔案系統。"""
     monkeypatch.setattr(
-        "custom_components.woow_paas_smart_home.CloudflaredManager.cleanup_binary",
+        "custom_components.apporo_home_connect.CloudflaredManager.cleanup_binary",
         AsyncMock(),
     )
 

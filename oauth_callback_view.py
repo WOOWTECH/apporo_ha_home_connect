@@ -189,7 +189,7 @@ class WoowOAuth2CallbackView(http.HomeAssistantView):
 
     requires_auth = False
     url = WOOW_AUTH_CALLBACK_PATH
-    name = "woow_paas_smart_home:oauth_callback"
+    name = "apporo_home_connect:oauth_callback"
 
     async def get(self, request: web.Request) -> web.Response:
         """Receive the authorization code/error and resume the config flow."""

@@ -4,9 +4,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.woow_paas_smart_home.const import McpIntegrationState, TunnelStatus
-from custom_components.woow_paas_smart_home.coordinator import TunnelStatusData
-from custom_components.woow_paas_smart_home.sensor import McpConnectUrlSensor
+from custom_components.apporo_home_connect.const import McpIntegrationState, TunnelStatus
+from custom_components.apporo_home_connect.coordinator import TunnelStatusData
+from custom_components.apporo_home_connect.sensor import McpConnectUrlSensor
 
 
 def _sensor(webhook_id="mcp_"+"a"*32, base="https://synthetic.invalid"):

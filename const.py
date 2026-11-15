@@ -1,4 +1,4 @@
-"""Constants for the Woow PaaS Smart Home integration."""
+"""Constants for the Apporo Home Connect integration."""
 
 from enum import StrEnum
 
@@ -27,7 +27,7 @@ class McpIntegrationState(StrEnum):
     RUNNING = "running"
 
 
-DOMAIN = "woow_paas_smart_home"
+DOMAIN = "apporo_home_connect"
 
 # --- API ---
 # 正式站。GitHub 是公開鏡像，照著安裝的人必須連到正式站；開發要連測試站時
@@ -196,8 +196,12 @@ ACCESS_RESET_RETRY_MAX = 300  # seconds
 # this value byte-for-byte. Changing it is a cross-repo breaking change.
 WOOW_AUTH_CALLBACK_PATH = "/auth/external/woow/callback"
 
-# hass.data flag guarding idempotent callback-view registration.
-DATA_CALLBACK_VIEW_REGISTERED = "woow_paas_smart_home_callback_view_registered"
+# hass.data flag guarding idempotent callback-view registration. It must stay
+# specific to this integration: the WOOW integration (woow_paas_smart_home)
+# serves the same callback path behind its own flag, and sharing the key would
+# make whichever loads second skip registering its view. Either view resumes
+# the right flow, because both dispatch on the flow_id in HA's signed state.
+DATA_CALLBACK_VIEW_REGISTERED = "apporo_home_connect_callback_view_registered"
 
 # Callback 成功頁的自動返回行為（見設計 §4.5 decision #2）：
 #   "linger"  — 先顯示方向 A 品牌頁 + 倒數 CALLBACK_LINGER_SECONDS 秒，再 window.close()/導回

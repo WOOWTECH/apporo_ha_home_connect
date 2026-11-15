@@ -7,11 +7,11 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect.const import (
     HA_MCP_DOMAIN,
     McpIntegrationState,
 )
-from custom_components.woow_paas_smart_home.coordinator import async_detect_ha_mcp_state
+from custom_components.apporo_home_connect.coordinator import async_detect_ha_mcp_state
 
 
 def _hass(*, loaded_entries: list, manifest_isfile: bool | None) -> MagicMock:

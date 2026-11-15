@@ -24,16 +24,16 @@ try:
 except ImportError:  # 在 HA core 樹內執行（見 conftest.py）
     from tests.common import MockConfigEntry
 
-from custom_components.woow_paas_smart_home import (
+from custom_components.apporo_home_connect import (
     async_remove_entry,
     async_setup_entry,
 )
-from custom_components.woow_paas_smart_home.api_client import (
+from custom_components.apporo_home_connect.api_client import (
     AlreadyBoundError,
     ApiError,
     api_error_for,
 )
-from custom_components.woow_paas_smart_home.const import (
+from custom_components.apporo_home_connect.const import (
     CONF_INSTANCE_LABEL,
     CONF_INSTANCE_UID,
     DOMAIN,
@@ -91,7 +91,7 @@ def test_other_409s_stay_generic() -> None:
 async def test_token_request_carries_this_installation_identity(
     hass: HomeAssistant,
 ) -> None:
-    from custom_components.woow_paas_smart_home.api_client import WoowPaasApiClient
+    from custom_components.apporo_home_connect.api_client import WoowPaasApiClient
 
     session = AsyncMock()
     resp = AsyncMock()
@@ -112,7 +112,7 @@ async def test_token_request_without_identity_sends_no_query(
     hass: HomeAssistant,
 ) -> None:
     """舊平台（還沒有綁定欄位）不該因為多了 query string 而壞掉。"""
-    from custom_components.woow_paas_smart_home.api_client import WoowPaasApiClient
+    from custom_components.apporo_home_connect.api_client import WoowPaasApiClient
 
     session = AsyncMock()
     resp = AsyncMock()
@@ -136,10 +136,10 @@ async def test_entry_from_another_installation_does_not_start_a_tunnel(
                             CONF_INSTANCE_LABEL: "展示機 (woowtech-sho)"})
 
     with (
-        patch("custom_components.woow_paas_smart_home.async_instance_identity",
+        patch("custom_components.apporo_home_connect.async_instance_identity",
               AsyncMock(return_value=(THIS_UID, "家 (pi)"))),
-        patch("custom_components.woow_paas_smart_home.CloudflaredManager") as manager,
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect.CloudflaredManager") as manager,
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
         pytest.raises(ConfigEntryError, match="another Home Assistant"),
     ):
@@ -155,14 +155,14 @@ async def test_entry_without_identity_is_stamped_once(hass: HomeAssistant) -> No
     entry = _entry(hass)
 
     with (
-        patch("custom_components.woow_paas_smart_home.async_instance_identity",
+        patch("custom_components.apporo_home_connect.async_instance_identity",
               AsyncMock(return_value=(THIS_UID, "家 (pi)"))),
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
-        patch("custom_components.woow_paas_smart_home.OAuth2Session"),
-        patch("custom_components.woow_paas_smart_home.WoowPaasApiClient") as api,
-        patch("custom_components.woow_paas_smart_home.CloudflaredManager"),
-        patch("custom_components.woow_paas_smart_home.TunnelCoordinator") as coord,
+        patch("custom_components.apporo_home_connect.OAuth2Session"),
+        patch("custom_components.apporo_home_connect.WoowPaasApiClient") as api,
+        patch("custom_components.apporo_home_connect.CloudflaredManager"),
+        patch("custom_components.apporo_home_connect.TunnelCoordinator") as coord,
         # entry 設定的最後一步會載入 sensor platform（需要整合本體被 HA 註冊）；
         # 這個測試只看蓋章那一段，不是 platform 轉發。
         patch.object(hass.config_entries, "async_forward_entry_setups", AsyncMock()),
@@ -188,13 +188,13 @@ async def test_platform_says_bound_elsewhere_keeps_the_tunnel_down(
     entry = _entry(hass, **{CONF_INSTANCE_UID: THIS_UID})
 
     with (
-        patch("custom_components.woow_paas_smart_home.async_instance_identity",
+        patch("custom_components.apporo_home_connect.async_instance_identity",
               AsyncMock(return_value=(THIS_UID, "家 (pi)"))),
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
-        patch("custom_components.woow_paas_smart_home.OAuth2Session"),
-        patch("custom_components.woow_paas_smart_home.WoowPaasApiClient") as api,
-        patch("custom_components.woow_paas_smart_home.CloudflaredManager") as manager,
+        patch("custom_components.apporo_home_connect.OAuth2Session"),
+        patch("custom_components.apporo_home_connect.WoowPaasApiClient") as api,
+        patch("custom_components.apporo_home_connect.CloudflaredManager") as manager,
         pytest.raises(ConfigEntryError, match="bound to another"),
     ):
         api.return_value.get_tunnel_token = AsyncMock(
@@ -221,12 +221,12 @@ async def test_removing_the_entry_releases_the_platform_binding(
     client = AsyncMock()
 
     with (
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
-        patch("custom_components.woow_paas_smart_home.OAuth2Session"),
-        patch("custom_components.woow_paas_smart_home.WoowPaasApiClient",
+        patch("custom_components.apporo_home_connect.OAuth2Session"),
+        patch("custom_components.apporo_home_connect.WoowPaasApiClient",
               return_value=client),
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "_async_revoke_platform_token", AsyncMock()) as revoke,
     ):
         await async_remove_entry(hass, entry)
@@ -248,12 +248,12 @@ async def test_release_happens_before_the_token_is_revoked(
         order.append("revoke")
 
     with (
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
-        patch("custom_components.woow_paas_smart_home.OAuth2Session"),
-        patch("custom_components.woow_paas_smart_home.WoowPaasApiClient",
+        patch("custom_components.apporo_home_connect.OAuth2Session"),
+        patch("custom_components.apporo_home_connect.WoowPaasApiClient",
               return_value=client),
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "_async_revoke_platform_token", _revoke),
     ):
         await async_remove_entry(hass, entry)
@@ -270,12 +270,12 @@ async def test_a_platform_that_cannot_be_reached_does_not_block_removal(
     client.release_tunnel_binding.side_effect = ApiError(500, "boom")
 
     with (
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
-        patch("custom_components.woow_paas_smart_home.OAuth2Session"),
-        patch("custom_components.woow_paas_smart_home.WoowPaasApiClient",
+        patch("custom_components.apporo_home_connect.OAuth2Session"),
+        patch("custom_components.apporo_home_connect.WoowPaasApiClient",
               return_value=client),
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "_async_revoke_platform_token", AsyncMock()),
     ):
         await async_remove_entry(hass, entry)  # 不可以拋
@@ -289,12 +289,12 @@ async def test_security_access_entry_uses_its_own_release_endpoint(
     client = AsyncMock()
 
     with (
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
-        patch("custom_components.woow_paas_smart_home.OAuth2Session"),
-        patch("custom_components.woow_paas_smart_home.WoowPaasApiClient",
+        patch("custom_components.apporo_home_connect.OAuth2Session"),
+        patch("custom_components.apporo_home_connect.WoowPaasApiClient",
               return_value=client),
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "_async_revoke_platform_token", AsyncMock()),
     ):
         await async_remove_entry(hass, entry)
@@ -311,12 +311,12 @@ async def test_release_sends_the_stored_uid_not_this_machines(
     client = AsyncMock()
 
     with (
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "async_get_config_entry_implementation", AsyncMock()),
-        patch("custom_components.woow_paas_smart_home.OAuth2Session"),
-        patch("custom_components.woow_paas_smart_home.WoowPaasApiClient",
+        patch("custom_components.apporo_home_connect.OAuth2Session"),
+        patch("custom_components.apporo_home_connect.WoowPaasApiClient",
               return_value=client),
-        patch("custom_components.woow_paas_smart_home."
+        patch("custom_components.apporo_home_connect."
               "_async_revoke_platform_token", AsyncMock()),
     ):
         await async_remove_entry(hass, entry)

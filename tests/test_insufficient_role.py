@@ -15,8 +15,8 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.woow_paas_smart_home import config_flow as cf
-from custom_components.woow_paas_smart_home.api_client import (
+from custom_components.apporo_home_connect import config_flow as cf
+from custom_components.apporo_home_connect.api_client import (
     ApiError,
     AuthenticationError,
     InsufficientRoleError,
@@ -24,8 +24,8 @@ from custom_components.woow_paas_smart_home.api_client import (
     WoowPaasApiClient,
     api_error_for,
 )
-from custom_components.woow_paas_smart_home.config_flow import ConfigFlow
-from custom_components.woow_paas_smart_home.const import PRODUCT_SMART_HOME
+from custom_components.apporo_home_connect.config_flow import ConfigFlow
+from custom_components.apporo_home_connect.const import PRODUCT_SMART_HOME
 
 _ROLE_BODY = {
     "error": "insufficient_role",
@@ -96,7 +96,7 @@ async def test_create_entry_aborts_with_insufficient_role(
     flow = ConfigFlow()
     flow.hass = hass
     flow.context = {"source": "user"}
-    flow._oauth_data = {"auth_implementation": "woow_paas_smart_home", "token": {}}
+    flow._oauth_data = {"auth_implementation": "apporo_home_connect", "token": {}}
     flow._selected_workspace_id = 3
     flow._selected_workspace_name = "HA Connect Test 0923"
     monkeypatch.setattr(flow, "async_set_unique_id", AsyncMock())

@@ -1,12 +1,12 @@
 {
-  "domain": "woow_paas_smart_home",
-  "name": "woowtech PaaS Smart Home",
+  "domain": "apporo_home_connect",
+  "name": "Apporo Home Connect",
   "codeowners": ["@eugenechen0514"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/WOOWTECH/Woow_ha_paas_smart_home_connect",
-  "issue_tracker": "https://github.com/WOOWTECH/Woow_ha_paas_smart_home_connect/issues",
+  "documentation": "https://www.apporo.ai",
+  "issue_tracker": "https://github.com/WOOWTECH/apporo_ha_home_connect/issues",
   "iot_class": "cloud_polling",
   "requirements": [],
-  "version": "0.4.19"
+  "version": "1.0.0"
 }

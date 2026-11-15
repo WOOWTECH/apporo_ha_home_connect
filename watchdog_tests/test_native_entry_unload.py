@@ -14,11 +14,11 @@ import pytest
 from homeassistant.config_entries import ConfigEntries, ConfigEntry, SOURCE_USER
 from homeassistant.core import HomeAssistant
 
-from custom_components.woow_paas_smart_home import (
+from custom_components.apporo_home_connect import (
     WoowRuntimeData,
     async_unload_entry,
 )
-from custom_components.woow_paas_smart_home.const import DOMAIN, PLATFORMS
+from custom_components.apporo_home_connect.const import DOMAIN, PLATFORMS
 
 
 async def _check_unload(tmp_path, stopped: bool, platform_result: bool) -> None:

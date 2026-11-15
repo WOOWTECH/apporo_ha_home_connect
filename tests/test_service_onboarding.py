@@ -4,9 +4,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from custom_components.woow_paas_smart_home.config_flow import ConfigFlow
-from custom_components.woow_paas_smart_home.const import PRODUCT_SMART_HOME
-from custom_components.woow_paas_smart_home.api_client import ApiError
+from custom_components.apporo_home_connect.config_flow import ConfigFlow
+from custom_components.apporo_home_connect.const import PRODUCT_SMART_HOME
+from custom_components.apporo_home_connect.api_client import ApiError
 
 
 @pytest.fixture
@@ -113,7 +113,7 @@ async def test_choosing_the_service_in_use_continues_to_onboarding(flow, monkeyp
 def _claim_flow(flow, monkeypatch):
     """A flow that is about to claim a service; returns the mocked platform request."""
     flow.context = {"source": "user"}
-    flow._oauth_data = {"auth_implementation": "woow_paas_smart_home", "token": {}}
+    flow._oauth_data = {"auth_implementation": "apporo_home_connect", "token": {}}
     flow._selected_workspace_id = 2
     flow._selected_workspace_name = "乙"
     monkeypatch.setattr(flow, "async_set_unique_id", AsyncMock())

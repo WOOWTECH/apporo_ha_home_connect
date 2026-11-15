@@ -1,26 +1,88 @@
-# woow-paas-smart-home
+# Apporo Home Connect
 
-> 上游是 Gitea `ha-components/woow_paas_smart_home`；GitHub `WOOWTECH/Woow_ha_paas_smart_home_connect` 是唯讀鏡像，由 `.gitea/workflows/mirror-to-github.yml`（main／tag 有變動時＋每 8 小時補推）用 GitHub 部署金鑰推過去，兩邊同一個 commit。PR 請開在 Gitea；鏡像只接受 fast-forward，不會強制覆寫 GitHub；經核准直接在 GitHub 發布時，必須同步回 Gitea，避免後續鏡像因分支差異失敗。
+A Home Assistant custom integration that connects your Home Assistant to the
+[Apporo](https://www.apporo.ai) platform. Apporo gives the installation a
+public HTTPS address (remote access, optionally with an MCP endpoint for AI
+tools) or publishes it through a Security Access. The integration signs in to
+Apporo, fetches the service's Cloudflare Tunnel credentials and runs
+`cloudflared` next to Home Assistant; you do not need to open any port on your
+router.
 
-這是 homeassitant custom component 會和 woow-paas-platform 整合
+## Features
 
-使用 Config entries 設定一個 woow paas smart home
-1. 和 woow-paas-platform 做 Oauth 串接，登入 woow-paas-platform
-2. 登入後，使用者會先選一個 workspace 再選一個 smart home ，然後就會回傳 Cloudflare Tunnel 讓 HA custom component Token 自動部署 cloudflared 進程。
+- **Sign in with your Apporo account** (OAuth 2.0 with PKCE). Browsers use a
+  redirect; the Home Assistant Companion app uses a device code instead.
+- **Three service types**, chosen before you sign in:
+  - **Remote access**: a public address for this Home Assistant. If your
+    account has no workspace or no matching service yet, one is created with a
+    seven-day trial. The trial pauses when it ends; nothing is charged unless
+    you choose a paid plan in the Apporo portal.
+  - **Remote access + MCP**: the same, plus the HA-MCP server component is
+    installed and its MCP URL is shown (Home Assistant 2026.6.0 or newer).
+  - **Security Access**: connects a Security Access that already exists in your
+    Apporo workspace. It never creates one and never starts a trial; create it
+    in the [Apporo portal](https://www.apporo.ai/woow) first.
+- **Self-healing tunnel**: `cloudflared` is downloaded once per integration
+  and restarted with backoff after network problems or unexpected exits.
+- **Sensors**: tunnel status, tunnel URL (remote access), one URL sensor per
+  route (Security Access), MCP status and MCP URL (MCP plans).
+- **Services**: `apporo_home_connect.start_tunnel`, `stop_tunnel` and
+  `get_status`.
 
-## Home Assistant 反向代理設定
+## Requirements
 
-cloudflared 以本機 Home Assistant 為來源時，必須明確允許本機反向代理；`localhost` 可能使用 IPv4 或 IPv6。
+- Home Assistant 2026.2 or newer (CI tests 2026.2.3 and 2026.10.4). Remote
+  access + MCP needs 2026.6.0 or newer.
+- An Apporo account at <https://www.apporo.ai>. Only owners and admins of a
+  workspace can connect its services.
+- Home Assistant running on Linux (x86_64 or aarch64) or macOS, with outbound
+  access to GitHub (one-time `cloudflared` download) and Cloudflare.
 
-### HA 2026.8 以上
+## Installation
 
-到 **設定 → 系統 → 網路 → HTTP 伺服器**，開啟信任 `X-Forwarded-For`，在信任代理填入 `127.0.0.1/32` 與 `::1/128`。保留目前連接埠（新版 HAOS 預設為 80），儲存後 HA 會重啟。確認內外網均可連線後，在五分鐘內確認新設定，否則 HA 會自動回復。
+### HACS (custom repository)
 
-此版本已有 HTTP 設定儲存時，新增 YAML 區段不會覆蓋目前設定；請使用介面。詳見 [Home Assistant 官方 HTTP 說明](https://www.home-assistant.io/integrations/http/)。
+1. In HACS, open the menu (⋮) and choose **Custom repositories**.
+2. Add `https://github.com/WOOWTECH/apporo_ha_home_connect` with the type
+   **Integration**.
+3. Search for **Apporo Home Connect**, download it and restart Home Assistant.
 
-### 較舊的 HA
+### Manual
 
-在 `configuration.yaml` 合併下列設定：
+The repository root is the integration directory. Copy its contents to
+`config/custom_components/apporo_home_connect/` and restart Home Assistant.
+
+## Setup
+
+1. Go to **Settings → Devices & services → Add integration** and choose
+   **Apporo Home Connect**.
+2. Choose the service type.
+3. Sign in to Apporo in the window that opens and approve the request.
+4. If your account has several workspaces, choose one. Then choose the service
+   (a Security Access is always chosen from a list).
+5. The entry is created and the tunnel starts in the background.
+
+Add the integration again to connect another service. One Home Assistant can,
+for example, hold a remote access entry and a Security Access entry at the same
+time. Each service can be connected to only one Home Assistant installation at
+a time; release it in the Apporo portal (or remove the entry on the old
+installation) before moving it.
+
+## Home Assistant reverse proxy settings
+
+`cloudflared` reaches Home Assistant through localhost, so Home Assistant must
+trust the local proxy. `localhost` can resolve to IPv4 or IPv6.
+
+**Home Assistant 2026.8 and newer:** open **Settings → System → Network → HTTP
+server**, enable trusting `X-Forwarded-For` and add `127.0.0.1/32` and
+`::1/128` as trusted proxies. Keep the current port (new HAOS installs use 80)
+and save; Home Assistant restarts. Confirm the new settings within five minutes
+after checking that local and remote access both work, otherwise Home Assistant
+rolls them back. Once these settings are stored through the UI, a YAML `http:`
+section does not override them. See the
+[Home Assistant HTTP documentation](https://www.home-assistant.io/integrations/http/).
+
+**Older versions:** merge this into `configuration.yaml` and restart:
 
 ```yaml
 http:
@@ -30,99 +92,101 @@ http:
     - ::1/128
 ```
 
-合併到既有 `http:` 區段後依 HA 提示重啟。來源使用其他容器／位址時，應改成
-實際代理的精確位址；不要為此信任整個 LAN。Tunnel 顯示 connected 僅表示通道
-已連線，仍需從對外入口確認 HA 登入頁與登入後的 REST／WebSocket 正常。
+If `cloudflared` runs in another container or on another address, trust that
+exact address instead; do not trust your whole LAN. A tunnel status of
+`connected` only means the tunnel is up: also check that the login page, the
+REST API and WebSocket work through the public address.
 
-## cloudflared 程序恢復
+## Differences from the WOOW integration
 
-成功啟動的受管程序若意外退出，整合會在30秒後使用同一份 tunnel token 重啟。
-重啟失敗會倍增等待，最多600秒；成功後回到30秒。手動停止、停用／卸載整合
-及 HA shutdown 會取消這個恢復意圖，因此不會因 watcher 而自動復活。
-首次 binary 安裝／啟動重試仍由既有 setup 流程處理。受管程序退出或成功啟動時，
-本機狀態會立即通知 sensor；PaaS 遠端狀態仍使用既有輪詢，不增加請求或縮短重試。
-實際可用性應另驗證對外登入與請求。
+This integration is a fork of WOOW's `woow_paas_smart_home` 0.4.19
+([WOOWTECH/Woow_ha_paas_smart_home_connect](https://github.com/WOOWTECH/Woow_ha_paas_smart_home_connect))
+for the Apporo platform.
 
-獨立程序生命週期回歸可執行 `python scripts/test_watchdog.py`（需pytest及aiohttp）；HA wiring 使用
-stub，child／PID／signal／lock／取消則是真OS操作。完整原生 HA 故障驗收仍需
-在隔離實例進行。
+| | WOOW 0.4.19 | Apporo Home Connect 1.0.0 |
+|---|---|---|
+| Domain | `woow_paas_smart_home` | `apporo_home_connect` |
+| Platform | `https://aiot.woowtech.io` | `https://www.apporo.ai` |
+| Language | parts of the UI hardcoded in Traditional Chinese | English everywhere; Traditional Chinese translation kept |
+| Security Access setup | not reachable in the setup flow (since 0.4.12) | third choice in the first step |
+| `cloudflared` directory | `config/.woow_paas_smart_home` | `config/.apporo_home_connect` |
+| Branding | woowtech | Apporo (icon, logo, sign-in result page) |
 
-## Smart Home 自動撤權（access_revision）
+Unchanged on purpose, because the platform depends on them: the OAuth client
+id `woow-ha-smart-home`, the OAuth callback path
+`/auth/external/woow/callback` and all platform API paths.
 
-平台在 Cloudflare Access 收緊某條受保護 route（例如移除成員）後，會把 home
-狀態的 `access_revision` 往前推。HA 只在**成功**的 Smart Home 狀態輪詢讀這個
-欄位：第一次看到當作基準；之後數值改變（含變小）就等 5 秒讓 Cloudflare 傳播，
-再於背景呼叫 `reset_tunnel()` 斷線重連，讓既有連線全部重新經過 Access。
-**同一個家庭所有遠端連線會短暫中斷**。執行中又有新版本會合併成一次、完成後若仍
-落後再跑一次；未確認舊 connector 退出或發生例外則不前進，之後的輪詢以 30 秒起、
-最多 300 秒的退避重試。手動停止隧道時沒有連線可斷，直接記為已套用。
+### Using both integrations on one Home Assistant
 
-tunnel status sensor 會帶 `access_revision`、`access_revision_applied` 與
-`last_access_reset`（時間、`cutoff_verified`、`restarted`）；不含任何 token。
-舊平台不帶欄位或型別不對時完全不動作，attributes 維持原樣。
+The two integrations have different domains, so they can be installed side by
+side. Each keeps its own entries, tunnels and `cloudflared` binary; removing one
+never deletes the other's files.
 
-限制：平台連不上時 HA 看不到新版本（沒有 lease）；撤權結果不回報平台；
-Security Access 尚未接上；斷線後若新 connector 起不來，需手動 `start_tunnel`
-或重載整合。`cutoff_verified` 只代表本機舊 connector 已退出，不代表 Cloudflare
-端全域撤銷。
+Both platforms send the sign-in result to `/auth/external/woow/callback`, and
+Home Assistant serves that path with one of the two integrations' pages. Both
+pages resume the setup flow named in Home Assistant's signed `state`, so a WOOW
+setup and an Apporo setup each finish in their own flow and exchange the code
+with their own platform. The only visible difference is that the page shown
+right after signing in may carry the other brand.
 
 ## Security Access routes
 
-選擇 Security Access 產品時，每一條 application route 會對應一個獨立的 URL sensor，並隨 PaaS 端的 route 異動在 30 秒輪詢內自動增減（免 reload）。
+A Security Access entry creates one URL sensor per application route. Routes
+added in the Apporo portal appear in Home Assistant within one poll (30
+seconds) without a reload; the sensor of a removed route becomes unavailable.
 
-⚠️ **修改 route 的 hostname（subdomain prefix）等同重建**：PaaS 端的 hostname 是不可變的識別錨點，改名在後端是「刪除舊 route + 建立新 route」（產生新的 route id）。因此在 PaaS 改 route hostname 後，HA 端原本的 sensor 會變成 unavailable、並出現一個全新的 sensor，**該 route 的歷史資料與參照舊 entity_id 的 automation／dashboard 不會延續**。若只是調整 `service_url`、`is_protected` 等其他欄位則 route id 不變，sensor 會原地更新、保留歷史。
-## MCP 自動安裝與連線網址
+Changing a route's hostname (its subdomain prefix) recreates the route on the
+platform with a new id. The old sensor becomes unavailable and a new sensor
+appears, so history and automations that use the old entity id do not carry
+over. Changing other route settings keeps the sensor and its history.
 
-選擇「遠端存取＋MCP」後，本整合會在確認平台訂閱含 MCP 時：
+## Automatic access revocation
 
-1. 檢查 Home Assistant 版本（嵌入式 MCP 需 2026.6.0 以上）。
-2. 尚未安裝時，下載 `WOOWTECH/Woow_ha_ai_mcp` 的固定 commit
-   `c7b8d79fea7228007d7af9291f3a03afc4d3e071`，校驗 SHA-256，再安裝其
-   `custom_components/ha_mcp_tools`（1.2.2）。現有套件檔案不會被覆蓋。
-3. 透過 HA-MCP 原生流程建立唯一的 **HA-MCP Server**，由它安裝 server
-   依賴、產生密鑰並啟動 webhook。首次安裝使用與 HACS 相同的快取更新方式；
-   不會自動重新啟動整台 HA。安裝與遠端隧道各自運作。
-4. 已有 server 時直接沿用；僅有 tools entry 時仍會建立 server。
-   手動停用 server、關閉 webhook 或自訂 OAuth 的選擇會保留。
-5. 在診斷區顯示「MCP 工具」及 **MCP URL**。安裝中、啟動中分開顯示；
-   確認伺服器運作且 webhook 註冊完成後才提供完整 URL。
+When the platform tightens Cloudflare Access for a protected route (for
+example, after removing a member), the status the integration polls reports a
+new access revision (for a Security Access, a fingerprint of its route
+policies). After a successful poll sees a new value, the integration waits
+five seconds for Cloudflare to propagate the change, then restarts the tunnel
+connector so every existing connection passes Access again. **All remote
+connections of that service drop briefly.** Failed resets are retried
+with backoff from 30 to 300 seconds. The tunnel status sensor exposes
+`access_revision`, `access_revision_applied` and `last_access_reset`; it never
+contains a token. `cutoff_verified` only means the local connector exited, not
+that Cloudflare revoked anything globally.
 
-MCP server 使用 HA-MCP 的原生穩定版安裝及更新設定。固定 commit 校驗的是
-HA component，不表示將 PyPI 的 `ha-mcp` server 或其依賴也鎖在相同版本。
-單選遠端存取、Security Access 與未含 MCP 的訂閱不會觸發 MCP 安裝。
-退訂會移除本整合的 MCP sensors，但不刪除可能被其他用途使用的 HA-MCP server。
+## MCP
 
-網址格式為 `https://<此 Smart Home 的隧道主機>/api/webhook/<隨機密鑰>`。
-HTTPS 加密的是傳輸；網址路徑本身是存取密鑰，並非將 URL 字串加密。
-若原有 server 啟用 HA OAuth，client 仍需完成該驗證。
-MCP URL 恢復放在 sensor 的 state；既有 unique_id、entity_id 及裝置關係保留。
-點開 sensor 詳細視窗即可選取複製；不另外在 attributes 重複存放 webhook 密鑰。
-沒有可用端點時顯示 unknown，不會保留上一個密鑰。
+With **Remote access + MCP** and a plan that includes MCP, the integration:
 
-此 sensor 可被有 HA 狀態讀取權限的帳號、模板與 recorder 讀取。
-若不希望保存 URL 歷史，可在 `recorder.exclude.entities` 加入實際的 sensor entity_id；
-既有名稱可能仍為 `sensor.<裝置>_mcp_connection_availability`，因此請以實體設定為準。
-本整合不會修改全站 recorder 設定或清除歷史，也不會輪換既有密鑰。
+1. checks that Home Assistant is 2026.6.0 or newer;
+2. if `ha_mcp_tools` is not installed, downloads it from
+   [WOOWTECH/Woow_ha_ai_mcp](https://github.com/WOOWTECH/Woow_ha_ai_mcp) at a
+   pinned commit, verifies its SHA-256 and installs
+   `custom_components/ha_mcp_tools` (1.2.3); existing files are never
+   overwritten;
+3. creates a single **HA-MCP Server** entry through the component's own setup
+   flow, or reuses an existing one, keeping any choice you made (disabled
+   server, webhook off, custom OAuth);
+4. shows **MCP Tools** and **MCP URL** sensors once the server runs and its
+   webhook is registered.
 
-### Portable watchdog regression gate
+The MCP URL is `https://<tunnel host>/api/webhook/<secret>`. The path itself is
+the access secret, so treat the sensor value like a password; it is readable by
+accounts, templates and the recorder that can read Home Assistant states. To
+keep it out of history, add the sensor to `recorder.exclude.entities`.
 
-0.4.17 修正經由本身隧道重新載入整合時，HTTP 請求中斷可能取消卸載、
-讓整合卡在 `unload_in_progress` 的情況。已開始的程序清理會先完成，
-再交回 HA 完成重新載入；HA 關機時仍保留取消語意。
+## Development
 
-Pull requests run `watchdog-regression` with Python 3.13. Reproduce its test
-steps in a disposable environment:
-
-```bash
-python3.13 -m venv .venv-watchdog
-.venv-watchdog/bin/python -m pip install -r scripts/requirements-watchdog.txt
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv-watchdog/bin/python -B scripts/test_watchdog.py
-```
-
-Use this runner instead of collecting `watchdog_tests` directly from the
-integration root: direct collection imports the entire HA integration. The
-runner copies the unchanged tests to a temporary directory and loads this
-checkout's `cloudflared_manager.py` and `access_revocation.py`. It exercises real processes, signals,
-locks and cancellation with synthetic credentials and stubbed HA wiring.
-It does not establish native HA integration, live Cloudflare, or production
-acceptance; those remain separate tests.
+- `.github/workflows/tests.yml` runs `tests/` with
+  `pytest-homeassistant-custom-component` (Python 3.13 and 3.14), the MCP
+  installer regressions (`scripts/test_mcp.py`) and the portable watchdog suite
+  (`scripts/test_watchdog.py`, `scripts/probe_connector_transport.py`).
+- To run `tests/` locally, place the checkout at
+  `<dir>/custom_components/apporo_home_connect`, install
+  `pytest-homeassistant-custom-component` in a virtual environment and run
+  `pytest` from the checkout (`pytest.ini` sets `asyncio_mode = auto`).
+- Do not collect `watchdog_tests/` directly; use the runners in `scripts/`.
+- `docs/` holds engineering notes inherited from the WOOW integration (partly
+  in Traditional Chinese).
+- Internal names (`WoowPaasApiClient`, `WOOW_AUTH_CALLBACK_PATH`, ...) are kept
+  from upstream so WOOW fixes can be merged with few conflicts.

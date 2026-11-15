@@ -34,7 +34,6 @@ from .const import (
     API_PATH_HOME_TUNNEL_TOKEN,
     API_PATH_SA_ACCESS_TUNNEL_TOKEN,
     API_PATH_SA_WORKSPACE_ACCESSES,
-    API_PATH_SA_WORKSPACES,
     API_PATH_ONBOARDING,
     API_PATH_ONBOARDING_OPTIONS,
     CONF_SERVICE_KIND,
@@ -55,19 +54,16 @@ from .const import (
     ERR_INSUFFICIENT_ROLE,
     ERR_INVALID_AUTH,
     ERR_NO_ACCESSES,
-    ERR_NO_WORKSPACES,
     ERR_UNKNOWN,
     OAUTH2_CLIENT_ID,
     OAUTH2_DEVICE_AUTHORIZATION,
     OAUTH2_SCOPES,
     OAUTH2_ONBOARDING_SCOPES,
-    OAUTH2_SECURITY_ACCESS_SCOPES,
     OAUTH2_TOKEN,
     PRODUCT_SECURITY_ACCESS,
     PRODUCT_SMART_HOME,
     SERVICE_REMOTE_ACCESS,
     SERVICE_REMOTE_ACCESS_MCP,
-    SERVICE_SECURITY_ACCESS,
 )
 from .instance_identity import async_instance_identity
 from .oauth2 import create_implementation
@@ -152,13 +148,8 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     @property
     def _requested_scopes(self) -> str:
         # Preserve Security Access reauth. Each new Smart Home flow requests
-        # only its own read, tunnel and trial-provision permissions; a new
-        # Security Access flow only its read and tunnel permissions.
-        if self.source == SOURCE_REAUTH:
-            return OAUTH2_SCOPES
-        if self._service_kind == SERVICE_SECURITY_ACCESS:
-            return OAUTH2_SECURITY_ACCESS_SCOPES
-        return OAUTH2_ONBOARDING_SCOPES
+        # only its own read, tunnel and trial-provision permissions.
+        return OAUTH2_SCOPES if self.source == SOURCE_REAUTH else OAUTH2_ONBOARDING_SCOPES
 
     @property
     def extra_authorize_data(self) -> dict:
@@ -191,12 +182,10 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
                     data_schema=vol.Schema({vol.Required(CONF_SERVICE_KIND): vol.In({
                         SERVICE_REMOTE_ACCESS: 'Remote access',
                         SERVICE_REMOTE_ACCESS_MCP: 'Remote access + MCP',
-                        SERVICE_SECURITY_ACCESS: 'Security Access',
                     })}),
                 )
             kind = user_input.get(CONF_SERVICE_KIND)
-            if kind not in (SERVICE_REMOTE_ACCESS, SERVICE_REMOTE_ACCESS_MCP,
-                            SERVICE_SECURITY_ACCESS):
+            if kind not in (SERVICE_REMOTE_ACCESS, SERVICE_REMOTE_ACCESS_MCP):
                 return self.async_abort(reason=ERR_UNKNOWN)
             if kind == SERVICE_REMOTE_ACCESS_MCP and not mcp_supported():
                 return self.async_abort(reason="mcp_ha_unsupported")
@@ -421,17 +410,13 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
                     break
             if self._selected_workspace_id is None:
                 return self.async_abort(reason=ERR_INSUFFICIENT_ROLE)
-            return await self._async_continue_with_services()
+            return await self.async_step_select_home()
 
         # Fetch workspaces from API
         _LOGGER.debug("Fetching workspaces from API")
         try:
-            if self._service_kind == SERVICE_SECURITY_ACCESS:
-                data = await self._async_api_request('GET', API_PATH_SA_WORKSPACES)
-            else:
-                query = urlencode({'service_kind': self._service_kind})
-                data = await self._async_api_request(
-                    'GET', f'{API_PATH_ONBOARDING_OPTIONS}?{query}')
+            query = urlencode({'service_kind': self._service_kind})
+            data = await self._async_api_request('GET', f'{API_PATH_ONBOARDING_OPTIONS}?{query}')
             self._workspaces = data["workspaces"]
             _LOGGER.debug("Fetched %d workspace(s)", len(self._workspaces))
         except AuthenticationError:
@@ -448,9 +433,6 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
             return self.async_abort(reason=errors["base"])
 
         if not self._workspaces:
-            if self._service_kind == SERVICE_SECURITY_ACCESS:
-                # A Security Access is created in the portal, never from here.
-                return self.async_abort(reason=ERR_NO_WORKSPACES)
             if data.get('has_memberships'):
                 return self.async_abort(reason=ERR_INSUFFICIENT_ROLE)
             return await self.async_step_onboarding()
@@ -459,7 +441,7 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
             ws = self._workspaces[0]
             self._selected_workspace_id = ws['id']
             self._selected_workspace_name = ws['name']
-            return await self._async_continue_with_services()
+            return await self.async_step_select_home()
 
         # Multiple workspaces require an explicit choice.
         workspace_options = {
@@ -472,12 +454,6 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
             ),
             errors=errors,
         )
-
-    async def _async_continue_with_services(self) -> ConfigFlowResult:
-        """List the selected workspace's services of the kind chosen first."""
-        if self._service_kind == SERVICE_SECURITY_ACCESS:
-            return await self.async_step_select_access()
-        return await self.async_step_select_home()
 
     async def async_step_select_product(
         self, user_input: dict[str, Any] | None = None

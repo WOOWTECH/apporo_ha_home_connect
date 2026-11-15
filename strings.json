@@ -6,7 +6,7 @@
       },
       "select_workspace": {
         "title": "Select Workspace",
-        "description": "Choose a workspace. For remote access, a seven-day trial is created if the workspace has no service of the selected type.",
+        "description": "Choose a workspace. If it has no service of the selected type, a seven-day trial will be created.",
         "data": {
           "workspace": "Workspace"
         }
@@ -38,7 +38,7 @@
       },
       "user": {
         "title": "Choose a connection service",
-        "description": "Remote access connects you to Home Assistant from anywhere. Remote access + MCP also connects AI tools. After sign-in, missing workspaces and services are created with a seven-day trial. The trial pauses at expiry; paid use requires your choice. Choosing MCP automatically downloads and enables the HA-MCP component. Its connection URL appears under device diagnostics. Security Access connects a Security Access that already exists in your Apporo workspace; it never creates one or starts a trial.",
+        "description": "Remote access connects you to Home Assistant from anywhere. Remote access + MCP also connects AI tools. After sign-in, missing workspaces and services are created with a seven-day trial. The trial pauses at expiry; paid use requires your choice. Choosing MCP automatically downloads and enables the HA-MCP component. Its connection URL appears under device diagnostics.",
         "data": {
           "service_kind": "Service type"
         }
@@ -60,9 +60,9 @@
     "abort": {
       "already_configured": "This product instance is already configured.",
       "already_bound": "This smart home is already connected to another Home Assistant installation ({bound_to}, since {bound_at}). Two installations must not share one tunnel: the public address would reach whichever answers first, so about half of all requests would land on the wrong machine. Release the binding in the Apporo portal, or pick the smart home that belongs to this machine.",
-      "no_workspaces": "No workspaces found for your account. Create one in the [Apporo portal](https://www.apporo.ai/woow) first.",
+      "no_workspaces": "No workspaces found for your account. Please create a workspace first.",
       "no_homes": "No smart homes found in the selected workspace.",
-      "no_accesses": "No Security Access found in the selected workspace. Create one in the [Apporo portal](https://www.apporo.ai/woow) first.",
+      "no_accesses": "No security accesses found in the selected workspace.",
       "reauth_successful": "Re-authentication was successful.",
       "device_authorization_failed": "Device authorization failed or timed out. Please try again.",
       "user_rejected_authorize": "Authorization was declined ({error}). Start the setup again if you want to connect.",

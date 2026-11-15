@@ -3,29 +3,29 @@
 A Home Assistant custom integration that connects your Home Assistant to the
 [Apporo](https://www.apporo.ai) platform. Apporo gives the installation a
 public HTTPS address (remote access, optionally with an MCP endpoint for AI
-tools) or publishes it through a Security Access. The integration signs in to
-Apporo, fetches the service's Cloudflare Tunnel credentials and runs
-`cloudflared` next to Home Assistant; you do not need to open any port on your
-router.
+tools). The integration signs in to Apporo, fetches the service's Cloudflare
+Tunnel credentials and runs `cloudflared` next to Home Assistant; you do not
+need to open any port on your router.
+
+Security Access (several routes behind an Apporo sign-in page) is set up in
+the [Apporo portal](https://www.apporo.ai/woow) and run with
+[Woow Cloudflare Tunnel WebGUI](https://github.com/WOOWTECH/Woow_cloudflare_tunnel_webgui)
+(Podman or a Home Assistant OS add-on), not with this integration.
 
 ## Features
 
 - **Sign in with your Apporo account** (OAuth 2.0 with PKCE). Browsers use a
   redirect; the Home Assistant Companion app uses a device code instead.
-- **Three service types**, chosen before you sign in:
+- **Two service types**, chosen before you sign in:
   - **Remote access**: a public address for this Home Assistant. If your
     account has no workspace or no matching service yet, one is created with a
     seven-day trial. The trial pauses when it ends; nothing is charged unless
     you choose a paid plan in the Apporo portal.
   - **Remote access + MCP**: the same, plus the HA-MCP server component is
     installed and its MCP URL is shown (Home Assistant 2026.6.0 or newer).
-  - **Security Access**: connects a Security Access that already exists in your
-    Apporo workspace. It never creates one and never starts a trial; create it
-    in the [Apporo portal](https://www.apporo.ai/woow) first.
 - **Self-healing tunnel**: `cloudflared` is downloaded once per integration
   and restarted with backoff after network problems or unexpected exits.
-- **Sensors**: tunnel status, tunnel URL (remote access), one URL sensor per
-  route (Security Access), MCP status and MCP URL (MCP plans).
+- **Sensors**: tunnel status, tunnel URL, MCP status and MCP URL (MCP plans).
 - **Services**: `apporo_home_connect.start_tunnel`, `stop_tunnel` and
   `get_status`.
 
@@ -59,13 +59,14 @@ The repository root is the integration directory. Copy its contents to
 2. Choose the service type.
 3. Sign in to Apporo in the window that opens and approve the request.
 4. If your account has several workspaces, choose one. Then choose the service
-   (a Security Access is always chosen from a list).
-5. The entry is created and the tunnel starts in the background.
+   if the workspace has several of the chosen type. Without a workspace, or
+   without a service of the chosen type, Apporo creates them with a seven-day
+   trial.
+5. The entry is created and the tunnel starts in the background. With
+   **Remote access + MCP**, the HA-MCP server is installed and started as well.
 
-Add the integration again to connect another service. One Home Assistant can,
-for example, hold a remote access entry and a Security Access entry at the same
-time. Each service can be connected to only one Home Assistant installation at
-a time; release it in the Apporo portal (or remove the entry on the old
+Each service can be connected to only one Home Assistant installation at a
+time; release it in the Apporo portal (or remove the entry on the old
 installation) before moving it.
 
 ## Home Assistant reverse proxy settings
@@ -103,12 +104,12 @@ This integration is a fork of WOOW's `woow_paas_smart_home` 0.4.19
 ([WOOWTECH/Woow_ha_paas_smart_home_connect](https://github.com/WOOWTECH/Woow_ha_paas_smart_home_connect))
 for the Apporo platform.
 
-| | WOOW 0.4.19 | Apporo Home Connect 1.0.0 |
+| | WOOW 0.4.19 | Apporo Home Connect 1.0.1 |
 |---|---|---|
 | Domain | `woow_paas_smart_home` | `apporo_home_connect` |
 | Platform | `https://aiot.woowtech.io` | `https://www.apporo.ai` |
 | Language | parts of the UI hardcoded in Traditional Chinese | English everywhere; Traditional Chinese translation kept |
-| Security Access setup | not reachable in the setup flow (since 0.4.12) | third choice in the first step |
+| Security Access setup | not in the setup flow (since 0.4.12) | not in the setup flow; use Woow Cloudflare Tunnel WebGUI |
 | `cloudflared` directory | `config/.woow_paas_smart_home` | `config/.apporo_home_connect` |
 | Branding | woowtech | Apporo (icon, logo, sign-in result page) |
 
@@ -131,7 +132,9 @@ right after signing in may carry the other brand.
 
 ## Security Access routes
 
-A Security Access entry creates one URL sensor per application route. Routes
+New Security Access entries are not created by this integration (see the top
+of this page). An existing entry keeps working and creates one URL sensor per
+application route. Routes
 added in the Apporo portal appear in Home Assistant within one poll (30
 seconds) without a reload; the sensor of a removed route becomes unavailable.
 

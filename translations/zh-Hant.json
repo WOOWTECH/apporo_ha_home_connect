@@ -6,7 +6,7 @@
       },
       "select_workspace": {
         "title": "選擇工作區",
-        "description": "選擇要使用的工作區。選擇遠端存取時，若裡面沒有所選類型的服務，會自動建立七天試用服務。",
+        "description": "選擇要使用的工作區。若裡面沒有所選類型的服務，會自動建立七天試用服務。",
         "data": {
           "workspace": "工作區"
         }
@@ -38,7 +38,7 @@
       },
       "user": {
         "title": "選擇連線服務",
-        "description": "遠端存取：從外部連回 Home Assistant。遠端存取＋MCP：加上 AI 工具連線。登入後，若沒有工作區或所選服務，將自動建立並開始七天免費試用；到期暫停，不會自動收費。 選擇含 MCP 的服務後，系統會自動下載並啟用 HA-MCP 套件；診斷資料中的 MCP URL 可供 AI 用戶端連線。安全存取（Security Access）：連接工作區裡已經建立好的安全存取，不會自動建立，也不會開始試用。",
+        "description": "遠端存取：從外部連回 Home Assistant。遠端存取＋MCP：加上 AI 工具連線。登入後，若沒有工作區或所選服務，將自動建立並開始七天免費試用；到期暫停，不會自動收費。 選擇含 MCP 的服務後，系統會自動下載並啟用 HA-MCP 套件；診斷資料中的 MCP URL 可供 AI 用戶端連線。",
         "data": {
           "service_kind": "服務類型"
         }
@@ -60,9 +60,9 @@
     "abort": {
       "already_configured": "這個產品已經設定過了。",
       "already_bound": "這個智慧家庭已經綁在另一台 Home Assistant（{bound_to}，自 {bound_at}）。兩台不能共用同一條通道：對外網址會連到先回應的那一台，大約一半的請求會落到錯的機器上。請先在 Apporo 後台解除綁定，或改選屬於這台機器的智慧家庭。",
-      "no_workspaces": "你的帳號沒有任何工作區，請先到 [Apporo 後台](https://www.apporo.ai/woow) 建立工作區。",
+      "no_workspaces": "你的帳號沒有任何工作區，請先建立工作區。",
       "no_homes": "選擇的工作區裡沒有 Smart Home。",
-      "no_accesses": "選擇的工作區裡沒有安全存取。請先到 [Apporo 後台](https://www.apporo.ai/woow) 建立。",
+      "no_accesses": "選擇的工作區裡沒有安全存取。",
       "reauth_successful": "重新授權成功。",
       "device_authorization_failed": "裝置授權失敗或逾時，請再試一次。",
       "user_rejected_authorize": "授權已被拒絕（{error}）。如要連線，請重新開始設定。",

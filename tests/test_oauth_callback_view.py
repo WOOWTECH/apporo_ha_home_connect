@@ -7,6 +7,7 @@ monkeypatched async_configure. `hass` comes from HA core's tests/conftest.py.
 """
 from __future__ import annotations
 
+import re
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -59,8 +60,8 @@ async def test_code_resumes_flow_without_claiming_completion(
         "state": {"flow_id": "flow-1", "redirect_uri": "https://ha/x"},
         "code": "the-code",
     }
-    assert "請返回 Home Assistant 確認連結結果" in resp.text
-    assert "已成功連結 Home Assistant" not in resp.text
+    assert "Return to Home Assistant to confirm the connection" in resp.text
+    assert "Successfully connected" not in resp.text
     assert 'data-status="pending"' in resp.text
 
 
@@ -106,7 +107,7 @@ async def test_replayed_callback_returns_400(
     )
 
     assert resp.status == 400
-    assert "Home Assistant 連結失敗" in resp.text
+    assert "Could not connect Home Assistant" in resp.text
 
 
 async def test_invalid_state_renders_error_400_and_skips_flow(
@@ -120,13 +121,13 @@ async def test_invalid_state_renders_error_400_and_skips_flow(
 
     assert resp.status == 400
     spy.assert_not_awaited()
-    assert "Home Assistant 連結失敗" in resp.text
+    assert "Could not connect Home Assistant" in resp.text
 
 
 async def test_missing_state_renders_error_400(hass: HomeAssistant) -> None:
     resp = await WoowOAuth2CallbackView().get(_request(hass, {"code": "x"}))
     assert resp.status == 400
-    assert "Home Assistant 連結失敗" in resp.text
+    assert "Could not connect Home Assistant" in resp.text
 
 
 async def test_missing_code_and_error_renders_400(
@@ -157,7 +158,7 @@ async def test_ambiguous_callback_rejected_before_flow(
     response = await WoowOAuth2CallbackView().get(_request(hass, MultiDict(query)))
 
     assert response.status == 400
-    assert "Home Assistant 連結失敗" in response.text
+    assert "Could not connect Home Assistant" in response.text
     spy.assert_not_awaited()
 
 
@@ -173,7 +174,7 @@ async def test_user_rejected_resumes_with_error_and_renders_error_page(
 
     assert resp.status == 200
     assert spy.await_args.kwargs["user_input"]["error"] == "access_denied"
-    assert "Home Assistant 連結失敗" in resp.text
+    assert "Could not connect Home Assistant" in resp.text
 
 
 async def test_register_view_is_idempotent(hass: HomeAssistant) -> None:
@@ -197,42 +198,46 @@ async def test_woow_integration_flag_does_not_skip_our_view(hass: HomeAssistant)
     assert hass.data.get(DATA_CALLBACK_VIEW_REGISTERED) is True
 
 
-def test_rendered_page_matches_woowtech_brand_and_truthful_status() -> None:
-    """官網色彩、MDI 與完成設定前的正確授權狀態。"""
+def test_rendered_page_matches_apporo_brand_and_truthful_status() -> None:
+    """Apporo colours, English text, MDI icons and a truthful pre-setup status."""
     from custom_components.apporo_home_connect.oauth_callback_view import _render_page
 
     success = _render_page("success")
     pending = _render_page("pending")
     error = _render_page("error")
 
-    assert "#6183fc" in success and "#eff1f5" in success
+    assert "#8B6B24" in success and "#fbf8f2" in success
+    assert '<html lang="en">' in success
     assert "mdi-home-assistant" in success
-    assert ">woowtech</div>" in success
-    assert "繼續選擇工作區與服務" in success
+    assert ">apporo</div>" in success and ">Home Connect</p>" in success
+    assert "finish setting up the connection" in success
     assert "/config/integrations/dashboard" in success
-    # 狀態文案分流
-    assert "正在返回整合頁面" in success and "立即返回整合頁" in success
-    assert "連結結果以整合頁顯示為準" in pending
+    # Status-specific text
+    assert "Returning to the integrations page" in success
+    assert "Return to integrations now" in success
+    assert "The integrations page shows the final result" in pending
     assert 'data-status="pending"' in pending
-    assert "授權遭拒或已逾時" in error and "關閉視窗" in error
+    assert "Authorization was declined or timed out" in error and "Close window" in error
+    # English only: no CJK text left on any variant.
+    assert not re.search(r"[\u3000-\u9fff\uff00-\uffef]", success + pending + error)
 
 
 def test_render_page_auto_return_mode_toggle() -> None:
-    """instant/linger 切換注入為 JS 全域 WOOW_INSTANT / WOOW_LINGER。"""
+    """instant/linger 切換注入為 JS 全域 APPORO_INSTANT / APPORO_LINGER。"""
     from custom_components.apporo_home_connect.oauth_callback_view import _render_page
 
     # 預設（const = linger, 3s）：不在載入即關，倒數可見。
     default = _render_page("success")
-    assert "var WOOW_INSTANT=false;" in default
-    assert "var WOOW_LINGER=3;" in default
+    assert "var APPORO_INSTANT=false;" in default
+    assert "var APPORO_LINGER=3;" in default
 
     # instant override：載入即 window.close()。
     instant = _render_page("success", instant=True)
-    assert "var WOOW_INSTANT=true;" in instant
+    assert "var APPORO_INSTANT=true;" in instant
 
     # 倒數秒數可調。
     longer = _render_page("success", linger=5)
-    assert "var WOOW_LINGER=5;" in longer
+    assert "var APPORO_LINGER=5;" in longer
 
 
 def test_return_is_bound_to_current_ha_origin() -> None:

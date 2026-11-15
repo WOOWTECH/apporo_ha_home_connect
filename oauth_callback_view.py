@@ -1,7 +1,7 @@
-"""woowtech OAuth2 callback view (replaces my.home-assistant.io relay).
+"""Apporo OAuth2 callback view (replaces my.home-assistant.io relay).
 
 Lands the OAuth redirect directly on the local HA instance and renders the
-woowtech page, then resumes the config flow using HA's JWT state validation.
+Apporo page, then resumes the config flow using HA's JWT state validation.
 The return destination is this instance's origin, never a stored hostname.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ from .const import (
 )
 
 
-# Material Design Icons, same pinned version as the woowtech website.
+# Material Design Icons (pinned version).
 _SVG_CUBE = '<span class="mdi mdi-cloud-outline" aria-hidden="true"></span>'
 _SVG_HOME = '<span class="mdi mdi-home-assistant" aria-hidden="true"></span>'
 _SVG_CHECK = '<span class="mdi mdi-check-circle-outline" aria-hidden="true"></span>'
@@ -32,78 +32,84 @@ _SVG_PENCIL = '<span class="mdi mdi-pencil-outline" aria-hidden="true"></span>'
 
 _VARIANTS = {
     "pending": {
-        "badge_text": "授權回應已收到",
-        "title": "請返回 Home Assistant 確認連結結果",
-        "subtitle": "Home Assistant 正在完成授權流程。請回到整合頁確認是否成功連結。",
+        "badge_text": "Authorization received",
+        "title": "Return to Home Assistant to confirm the connection",
+        "subtitle": (
+            "Home Assistant is finishing the authorization. Go back to the "
+            "integrations page to check whether the connection succeeded."
+        ),
         "pill_icon": _SVG_CHECK,
-        "pill_text": "連結結果以整合頁顯示為準",
-        "primary_text": "返回整合頁確認",
+        "pill_text": "The integrations page shows the final result",
+        "primary_text": "Back to integrations",
         "secondary": "",
     },
     "success": {
-        "badge_text": "已收到回應",
-        "title": "已收到授權回應",
+        "badge_text": "Response received",
+        "title": "Authorization received",
         "subtitle": (
-            "請回到 Home Assistant 繼續選擇工作區與服務，完成連線設定。"
-            "連線狀態會在設定完成後顯示。"
+            "Return to Home Assistant to finish setting up the connection. "
+            "The connection status appears once setup is complete."
         ),
         "pill_icon": _SVG_CHECK,
-        "pill_text": "正在返回整合頁面…",
-        "primary_text": "立即返回整合頁",
+        "pill_text": "Returning to the integrations page…",
+        "primary_text": "Return to integrations now",
         "secondary": "",
     },
     "error": {
-        "badge_text": "授權失敗",
-        "title": "Home Assistant 連結失敗",
-        "subtitle": "授權未完成或連結已逾時。請回到 Home Assistant 重新加入整合。",
+        "badge_text": "Authorization failed",
+        "title": "Could not connect Home Assistant",
+        "subtitle": (
+            "Authorization was not completed or the link has expired. Return to "
+            "Home Assistant and add the integration again."
+        ),
         "pill_icon": _SVG_X,
-        "pill_text": "授權遭拒或已逾時",
-        "primary_text": "返回 Home Assistant",
+        "pill_text": "Authorization was declined or timed out",
+        "primary_text": "Back to Home Assistant",
         "secondary": (
-            '<button class="woow-btn-text" id="woow-secondary-btn" type="button">'
-            "關閉視窗</button>"
+            '<button class="apporo-btn-text" id="apporo-secondary-btn" type="button">'
+            "Close window</button>"
         ),
     },
 }
 
 _STYLE = """
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eff1f5;padding:24px 16px;color:#212121;font:15px/1.6 'Outfit','Noto Sans TC',system-ui,sans-serif}
-.woow-card{width:100%;max-width:480px;background:#fff;border:1px solid rgba(33,33,33,.08);border-radius:20px;padding:32px;box-shadow:0 4px 16px rgba(33,33,33,.06)}
-.woow-brand{font:600 28px 'Poppins',sans-serif;letter-spacing:-.04em;color:#6183fc}
-.woow-eyebrow{font-size:13px;color:#646262;margin:4px 0 24px}
-.woow-icons{display:flex;align-items:center;gap:16px;color:#6183fc;font-size:32px;margin-bottom:20px}
-.woow-icons .mdi-link-variant{font-size:22px}
-.woow-badge{font-size:13px;color:#646262}
-.woow-title{font:600 24px/1.4 'Poppins','Noto Sans TC',sans-serif;letter-spacing:-.02em;margin:8px 0}
-.woow-subtitle{font-size:15px;color:#646262}
-.woow-pill{display:flex;align-items:center;gap:8px;background:#eef2ff;border-radius:12px;padding:12px 16px;margin-top:20px;font-size:14px}
-.woow-pill .mdi{font-size:22px;color:#6183fc}
-body[data-status='error'] .woow-pill{background:#fff1f0;color:#b42318}
-body[data-status='error'] .woow-pill .mdi{color:#b42318}
-.woow-section{border-top:1px solid rgba(33,33,33,.08);margin-top:24px;padding-top:20px}
-.woow-label,.woow-help{font-size:13px;color:#646262}
-.woow-url{display:block;overflow-wrap:anywhere;font-size:14px;margin:8px 0;color:#212121}
-.woow-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.woow-actions button{border:0;border-radius:999px;min-height:44px;padding:12px 20px;cursor:pointer;font:600 15px 'Poppins','Noto Sans TC',sans-serif}
-.woow-btn-primary{background:#6183fc;color:white}
-.woow-btn-primary:hover{background:#3f63e8}
-.woow-btn-text{background:#eff1f5;color:#212121}
-button:focus-visible{outline:3px solid #3f63e8;outline-offset:3px}
-@media(max-width:480px){.woow-card{padding:24px}.woow-title{font-size:22px}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf8f2;padding:24px 16px;color:#212121;font:15px/1.6 'Outfit',system-ui,sans-serif}
+.apporo-card{width:100%;max-width:480px;background:#fff;border:1px solid rgba(33,33,33,.08);border-radius:20px;padding:32px;box-shadow:0 4px 16px rgba(33,33,33,.06)}
+.apporo-brand{font:600 28px 'Poppins',sans-serif;letter-spacing:-.04em;color:#8B6B24}
+.apporo-eyebrow{font-size:13px;color:#646262;margin:4px 0 24px}
+.apporo-icons{display:flex;align-items:center;gap:16px;color:#8B6B24;font-size:32px;margin-bottom:20px}
+.apporo-icons .mdi-link-variant{font-size:22px}
+.apporo-badge{font-size:13px;color:#646262}
+.apporo-title{font:600 24px/1.4 'Poppins',sans-serif;letter-spacing:-.02em;margin:8px 0}
+.apporo-subtitle{font-size:15px;color:#646262}
+.apporo-pill{display:flex;align-items:center;gap:8px;background:#f6f0e5;border-radius:12px;padding:12px 16px;margin-top:20px;font-size:14px}
+.apporo-pill .mdi{font-size:22px;color:#8B6B24}
+body[data-status='error'] .apporo-pill{background:#fff1f0;color:#b42318}
+body[data-status='error'] .apporo-pill .mdi{color:#b42318}
+.apporo-section{border-top:1px solid rgba(33,33,33,.08);margin-top:24px;padding-top:20px}
+.apporo-label,.apporo-help{font-size:13px;color:#646262}
+.apporo-url{display:block;overflow-wrap:anywhere;font-size:14px;margin:8px 0;color:#212121}
+.apporo-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.apporo-actions button{border:0;border-radius:999px;min-height:44px;padding:12px 20px;cursor:pointer;font:600 15px 'Poppins',sans-serif}
+.apporo-btn-primary{background:#8B6B24;color:white}
+.apporo-btn-primary:hover{background:#6F561D}
+.apporo-btn-text{background:#f6f0e5;color:#212121}
+button:focus-visible{outline:3px solid #6F561D;outline-offset:3px}
+@media(max-width:480px){.apporo-card{padding:24px}.apporo-title{font-size:22px}}
 """
 
 _BODY_TEMPLATE = (
-    '<main class="woow-card"><div class="woow-brand">woowtech</div>'
-    '<p class="woow-eyebrow">智慧家庭連結</p>'
-    '<div class="woow-icons">{cube}<span class="mdi mdi-link-variant" aria-hidden="true"></span>{home}</div>'
-    '<div class="woow-badge">{badge_text}</div><h1 class="woow-title">{title}</h1>'
-    '<p class="woow-subtitle">{subtitle}</p>'
-    '<div class="woow-pill" role="status">{pill_icon}<span id="woow-pill-text">{pill_text}</span></div>'
-    '<div class="woow-section"><div class="woow-label">Home Assistant 網址</div>'
-    '<span class="woow-url" id="woow-ha-url"></span>'
-    '<div class="woow-help">回到這台 Home Assistant 繼續設定。</div></div>'
-    '<div class="woow-actions"><button class="woow-btn-primary" id="woow-primary-btn" type="button">{primary_text}</button>'
+    '<main class="apporo-card"><div class="apporo-brand">apporo</div>'
+    '<p class="apporo-eyebrow">Home Connect</p>'
+    '<div class="apporo-icons">{cube}<span class="mdi mdi-link-variant" aria-hidden="true"></span>{home}</div>'
+    '<div class="apporo-badge">{badge_text}</div><h1 class="apporo-title">{title}</h1>'
+    '<p class="apporo-subtitle">{subtitle}</p>'
+    '<div class="apporo-pill" role="status">{pill_icon}<span id="apporo-pill-text">{pill_text}</span></div>'
+    '<div class="apporo-section"><div class="apporo-label">Home Assistant URL</div>'
+    '<span class="apporo-url" id="apporo-ha-url"></span>'
+    '<div class="apporo-help">Return to this Home Assistant to continue setup.</div></div>'
+    '<div class="apporo-actions"><button class="apporo-btn-primary" id="apporo-primary-btn" type="button">{primary_text}</button>'
     '{secondary}</div></main>'
 )
 
@@ -113,22 +119,22 @@ _SCRIPT = """
   // The callback already landed on the correct HA origin. A previously stored
   // hostname must never silently redirect this flow to another installation.
   var haUrl=location.origin;
-  document.getElementById('woow-ha-url').textContent=haUrl;
+  document.getElementById('apporo-ha-url').textContent=haUrl;
   var timer=null;
   function finishReturn(){
     if(timer){clearInterval(timer);}
     try{window.close();}catch(e){}
     location.replace(haUrl+'/config/integrations/dashboard');
   }
-  document.getElementById('woow-primary-btn').addEventListener('click',finishReturn);
-  var secondary=document.getElementById('woow-secondary-btn');
+  document.getElementById('apporo-primary-btn').addEventListener('click',finishReturn);
+  var secondary=document.getElementById('apporo-secondary-btn');
   if(secondary){secondary.addEventListener('click',function(){try{window.close();}catch(e){}});}
   if(status==='success'){
-    if(WOOW_INSTANT){try{window.close();}catch(e){}}
-    var secs=WOOW_LINGER;
-    var pill=document.getElementById('woow-pill-text');
+    if(APPORO_INSTANT){try{window.close();}catch(e){}}
+    var secs=APPORO_LINGER;
+    var pill=document.getElementById('apporo-pill-text');
     timer=setInterval(function(){
-      secs-=1; pill.textContent='正在返回整合頁面…（'+secs+'）';
+      secs-=1; pill.textContent='Returning to the integrations page… ('+secs+')';
       if(secs<=0){finishReturn();}
     },1000);
   }
@@ -142,9 +148,9 @@ def _render_page(
     instant: bool | None = None,
     linger: int | None = None,
 ) -> str:
-    """Render the woowtech page for `status` ('pending', 'success' or 'error').
+    """Render the Apporo page for `status` ('pending', 'success' or 'error').
 
-    Auto-return behaviour is injected as JS globals WOOW_INSTANT / WOOW_LINGER.
+    Auto-return behaviour is injected as JS globals APPORO_INSTANT / APPORO_LINGER.
     Both default to the const CALLBACK_AUTO_RETURN_MODE / CALLBACK_LINGER_SECONDS;
     pass them explicitly to override (e.g. in tests).
     """
@@ -169,14 +175,14 @@ def _render_page(
     )
     safe_status = status
     config_js = (
-        f"var WOOW_INSTANT={'true' if instant else 'false'};"
-        f"var WOOW_LINGER={int(linger)};"
+        f"var APPORO_INSTANT={'true' if instant else 'false'};"
+        f"var APPORO_LINGER={int(linger)};"
     )
     return (
-        "<!DOCTYPE html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\">"
+        "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-        "<title>連結 Home Assistant｜woowtech</title>"
-        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&amp;family=Outfit:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap">'
+        "<title>Connect Home Assistant | Apporo</title>"
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&amp;family=Outfit:wght@400;500;600&amp;display=swap">'
         '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">'
         f"<style>{_STYLE}</style></head>"
         f"<body data-status=\"{safe_status}\">{body}"

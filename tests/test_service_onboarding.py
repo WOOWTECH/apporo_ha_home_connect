@@ -80,10 +80,11 @@ async def test_single_free_service_is_connected_without_asking(flow, monkeypatch
 
 
 @pytest.mark.parametrize("home, label", [
-    ({"binding_state": "claimed", "bound_instance_label": "客廳 HA"}, "MCP（已連結：客廳 HA）"),
-    ({"binding_state": "claimed"}, "MCP（已有其他 Home Assistant 連線）"),
-    ({"binding_state": "legacy"}, "MCP（已有其他 Home Assistant 連線）"),
-    ({"binding_state": "unbound", "connector_count": 1}, "MCP（已有其他 Home Assistant 連線）"),
+    ({"binding_state": "claimed", "bound_instance_label": "Living room HA"},
+     "MCP (connected: Living room HA)"),
+    ({"binding_state": "claimed"}, "MCP (in use by another Home Assistant)"),
+    ({"binding_state": "legacy"}, "MCP (in use by another Home Assistant)"),
+    ({"binding_state": "unbound", "connector_count": 1}, "MCP (in use by another Home Assistant)"),
     # A platform that does not say: still ask, without claiming the service is used.
     ({}, "MCP"),
 ], ids=["claimed-labelled", "claimed", "legacy", "connector-online", "unknown"])

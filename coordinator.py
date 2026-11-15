@@ -347,7 +347,8 @@ class TunnelCoordinator(DataUpdateCoordinator[TunnelStatusData]):
                 mcp_integration_state = None
                 mcp_webhook_id = None
                 _LOGGER.debug(
-                    "MCP 狀態偵測失敗，本輪不發布連線網址", exc_info=True
+                    "MCP state detection failed; not publishing the connect URL this round",
+                    exc_info=True,
                 )
         elif mcp != MCP_SUBSCRIPTION_VALUE:
             # 無訂閱（含 SA、降頻退訂）→ 三態與 connect URL 都無意義。

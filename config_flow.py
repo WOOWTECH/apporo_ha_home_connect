@@ -105,9 +105,9 @@ def _home_in_use(home: dict[str, Any]) -> bool:
 def _home_option_label(home: dict[str, Any]) -> str:
     """Name a service in the selection list, including who is already using it."""
     if home.get("bound_instance_label"):
-        suffix = f"（已連結：{home['bound_instance_label']}）"
+        suffix = f" (connected: {home['bound_instance_label']})"
     elif home.get("binding_state") in ("claimed", "legacy") or home.get("connector_count"):
-        suffix = "（已有其他 Home Assistant 連線）"
+        suffix = " (in use by another Home Assistant)"
     else:
         suffix = ""
     return home["name"] + suffix
@@ -180,8 +180,8 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
                 return self.async_show_form(
                     step_id='user',
                     data_schema=vol.Schema({vol.Required(CONF_SERVICE_KIND): vol.In({
-                        SERVICE_REMOTE_ACCESS: '遠端存取',
-                        SERVICE_REMOTE_ACCESS_MCP: '遠端存取＋MCP',
+                        SERVICE_REMOTE_ACCESS: 'Remote access',
+                        SERVICE_REMOTE_ACCESS_MCP: 'Remote access + MCP',
                     })}),
                 )
             kind = user_input.get(CONF_SERVICE_KIND)

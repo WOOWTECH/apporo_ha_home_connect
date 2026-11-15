@@ -1,4 +1,4 @@
-"""Sensor entities for Woow PaaS Smart Home tunnel status."""
+"""Sensor entities for Apporo Home Connect tunnel status."""
 
 from __future__ import annotations
 
@@ -30,14 +30,14 @@ def _device_info(entry: WoowConfigEntry) -> DeviceInfo:
     """Build DeviceInfo with a product-aware model label."""
     product_type = entry.data.get(CONF_PRODUCT_TYPE, PRODUCT_SMART_HOME)
     model = (
-        "PaaS Security Access"
+        "Security Access"
         if product_type == PRODUCT_SECURITY_ACCESS
-        else "PaaS Smart Home"
+        else "Smart Home"
     )
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.data.get(CONF_HOME_NAME, "Woow Smart Home"),
-        manufacturer="Woow",
+        name=entry.data.get(CONF_HOME_NAME, "Apporo Home Connect"),
+        manufacturer="Apporo",
         model=model,
     )
 
@@ -47,7 +47,7 @@ async def async_setup_entry(
     entry: WoowConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Woow PaaS Smart Home sensor entities.
+    """Set up Apporo Home Connect sensor entities.
 
     Smart Home: one fixed status sensor + one URL sensor.
     Security Access: one fixed status sensor + one URL sensor PER route, added
@@ -135,7 +135,7 @@ def _async_remove_legacy_url_entity(
 
 
 class McpStatusSensor(CoordinatorEntity[TunnelCoordinator], SensorEntity):
-    """woowtech MCP 套件安裝與伺服器啟動狀態。
+    """HA-MCP 套件安裝與伺服器啟動狀態。
 
     僅 Smart Home 且該 home 綁定含 MCP 的方案（/status 的 ``mcp == "ha_mcp_tools"``）
     時才存在。顯示值為 coordinator 每 poll 算好的本地偵測結果

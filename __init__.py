@@ -1,4 +1,4 @@
-"""The Woow PaaS Smart Home integration."""
+"""The Apporo Home Connect integration."""
 
 from __future__ import annotations
 
@@ -146,7 +146,7 @@ def _find_entry_and_data(
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the Woow PaaS Smart Home component."""
+    """Set up the Apporo Home Connect component."""
     config_entry_oauth2_flow.async_register_implementation(
         hass, DOMAIN, create_implementation(hass)
     )
@@ -167,7 +167,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
         if runtime_data.coordinator.instance_deleted:
             raise HomeAssistantError(
-                f"home_id={home_id} has been deleted on the Woow PaaS platform; "
+                f"home_id={home_id} has been deleted on the Apporo platform; "
                 "remove this integration entry"
             )
 
@@ -321,7 +321,7 @@ async def _async_start_tunnel_with_retry(
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WoowConfigEntry) -> bool:
-    """Set up Woow PaaS Smart Home from a config entry."""
+    """Set up Apporo Home Connect from a config entry."""
     implementation = await async_get_config_entry_implementation(hass, entry)
     session = OAuth2Session(hass, entry, implementation)
 
@@ -392,7 +392,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WoowConfigEntry) -> bool
             f"bound to another Home Assistant installation"
             + (f" ({err.bound_to})" if err.bound_to else "")
             + (f" since {err.bound_at}" if err.bound_at else "")
-            + ". Release the binding in the WOOW PaaS portal, or pick the one that "
+            + ". Release the binding in the Apporo portal, or pick the one that "
             "belongs to this machine."
         ) from err
     except InsufficientRoleError:
@@ -466,7 +466,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WoowConfigEntry) -> bool
 async def async_unload_entry(
     hass: HomeAssistant, entry: WoowConfigEntry
 ) -> bool:
-    """Unload a Woow PaaS Smart Home config entry."""
+    """Unload an Apporo Home Connect config entry."""
     async def unload() -> bool:
         # Finish a pending access reset before stopping its connector.
         await entry.runtime_data.coordinator.async_cancel_access_reset()
@@ -554,7 +554,7 @@ async def _async_release_platform_binding(
         _LOGGER.warning(
             "Could not tell the platform that this installation no longer holds "
             "%s %s. The binding stays on the platform, so another Home Assistant "
-            "cannot connect to it until somebody releases it in the WOOW PaaS "
+            "cannot connect to it until somebody releases it in the Apporo "
             "portal (the smart home's \"Release binding\" action)",
             product_type, instance_id, exc_info=True,
         )

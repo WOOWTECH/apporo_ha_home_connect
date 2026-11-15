@@ -865,7 +865,7 @@ async def test_repeated_404_creates_issue_once_and_warns_once(
         await _poll(coord, freezer)
 
     assert create.call_count == 1
-    assert caplog.text.count("no longer exists on the Woow PaaS platform") == 1
+    assert caplog.text.count("no longer exists on the Apporo platform") == 1
 
 
 @pytest.mark.parametrize(

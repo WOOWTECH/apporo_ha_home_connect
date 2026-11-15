@@ -1,4 +1,4 @@
-"""OAuth2 implementation for Woow PaaS Smart Home (PKCE-only public client)."""
+"""OAuth2 implementation for Apporo Home Connect (PKCE-only public client)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class WoowPaasOAuth2(LocalOAuth2ImplementationWithPkce):
     @property
     def name(self) -> str:
         """Name of the implementation."""
-        return "woowtech 智慧家庭連結"
+        return "Apporo Home Connect"
 
     @property
     def extra_authorize_data(self) -> dict:
@@ -38,11 +38,11 @@ class WoowPaasOAuth2(LocalOAuth2ImplementationWithPkce):
 
     @property
     def redirect_uri(self) -> str:
-        """Return the WOOW-hosted callback on the local HA instance.
+        """Return the component-hosted callback on the local HA instance.
 
         Bypasses HA Core's my.home-assistant.io relay (async_get_redirect_uri
         returns MY_AUTH_CALLBACK_PATH whenever the `my` component is loaded) so
-        the OAuth callback lands directly on a component-rendered WOOW page.
+        the OAuth callback lands directly on a component-rendered Apporo page.
         Mirrors HA Core's non-`my` branch.
         """
         if (req := http.current_request.get()) is None:

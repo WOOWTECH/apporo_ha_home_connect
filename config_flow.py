@@ -1,4 +1,4 @@
-"""Config flow for Woow PaaS Smart Home integration."""
+"""Config flow for the Apporo Home Connect integration."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def _home_option_label(home: dict[str, Any]) -> str:
 
 
 class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
-    """Handle a config flow for Woow PaaS Smart Home."""
+    """Handle a config flow for Apporo Home Connect."""
 
     DOMAIN = DOMAIN
     VERSION = 1
@@ -154,7 +154,7 @@ class ConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     @property
     def extra_authorize_data(self) -> dict:
         # Flow-local parameters; never mutate the shared OAuth implementation.
-        data = {'scope': self._requested_scopes, 'ui_locales': 'zh-TW'}
+        data = {'scope': self._requested_scopes, 'ui_locales': 'en-US'}
         if self._service_kind:
             data['service_kind'] = self._service_kind
         return data

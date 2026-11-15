@@ -1,4 +1,4 @@
-"""DataUpdateCoordinator for Woow PaaS Smart Home tunnel status."""
+"""DataUpdateCoordinator for Apporo Home Connect tunnel status."""
 
 from __future__ import annotations
 
@@ -379,7 +379,7 @@ class TunnelCoordinator(DataUpdateCoordinator[TunnelStatusData]):
         if not self.instance_deleted:
             self.instance_deleted = True
             _LOGGER.warning(
-                "%s %s no longer exists on the Woow PaaS platform (status 404); "
+                "%s %s no longer exists on the Apporo platform (status 404); "
                 "stopping its tunnel. Remove this integration entry",
                 self._product_type,
                 self._instance_id,

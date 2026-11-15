@@ -1,4 +1,4 @@
-"""Install the reviewed woowtech MCP component and create its native server entry.
+"""Install the reviewed HA-MCP component and create its native server entry.
 
 Only an active Smart Home MCP subscription calls this helper. Existing component
 files, disabled entries and authentication choices belong to the administrator.

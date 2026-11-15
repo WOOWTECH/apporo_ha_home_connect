@@ -30,9 +30,10 @@ class McpIntegrationState(StrEnum):
 DOMAIN = "apporo_home_connect"
 
 # --- API ---
-# 正式站。GitHub 是公開鏡像，照著安裝的人必須連到正式站；開發要連測試站時
-# 自己把這行改成 "https://stg.woowtech.io"（OAuth client 兩站都有登記）。
-API_BASE_URL = "https://aiot.woowtech.io"
+# The Apporo platform runs on the Apporo website. Everyone installing from the
+# public repository connects here; point this at a test platform only for local
+# development (that platform must register the same OAuth client).
+API_BASE_URL = "https://www.apporo.ai"
 
 # API endpoint paths (Smart Home)
 API_PATH_WORKSPACES = "/api/smarthome/workspaces"
@@ -74,6 +75,7 @@ DEVICE_CODE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code"
 # OAuth2 public client (PKCE-only, no client_secret).
 # This client_id is registered as a public client on paas-platform and may be
 # committed to a public repo. See sm-api-doc §3 / §4 for migration spec.
+# The Apporo platform seeds the same client id, so it is not renamed here.
 OAUTH2_CLIENT_ID = "woow-ha-smart-home"
 # Request all 5 scopes the server seeds. Smart Home needs smarthome:* + workspace:read;
 # Security Access needs security-access:* + workspace:read. Each new config entry runs

@@ -151,8 +151,8 @@ async def test_request_device_code_posts_and_returns(
     payload = {
         "device_code": "dc",
         "user_code": "BCDF-GHJK",
-        "verification_uri": "https://stg.woowtech.io/device",
-        "verification_uri_complete": "https://stg.woowtech.io/device?code=BCDF-GHJK",
+        "verification_uri": "https://www.apporo.ai/device",
+        "verification_uri_complete": "https://www.apporo.ai/device?code=BCDF-GHJK",
         "expires_in": 900,
         "interval": 5,
     }

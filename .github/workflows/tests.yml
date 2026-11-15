@@ -1,0 +1,97 @@
+name: tests
+
+on:
+  push:
+    branches: [main, "apporo/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest (Python ${{ matrix.python }}, HA ${{ matrix.homeassistant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # Full Debian image, not -slim: Home Assistant's dependencies install
+      # and import without extra system packages.
+      image: python:${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Python 3.13 tops out at pytest-homeassistant-custom-component
+          # 0.13.316, which pins Home Assistant 2026.2.3.
+          - python: "3.13"
+            phcc: "0.13.316"
+            homeassistant: "2026.2.3"
+          # Current Home Assistant releases require Python 3.14.
+          - python: "3.14"
+            phcc: "0.13.375"
+            homeassistant: "2026.10.4"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # tests/conftest.py imports custom_components.apporo_home_connect
+          # from the directory three levels above itself.
+          path: config/custom_components/apporo_home_connect
+      - name: Install pytest-homeassistant-custom-component
+        run: >-
+          python -m pip install --no-cache-dir
+          "pytest-homeassistant-custom-component==${{ matrix.phcc }}"
+      - name: Run tests/ (pytest.ini sets asyncio_mode = auto)
+        working-directory: config/custom_components/apporo_home_connect
+        run: pytest -ra
+      - name: Run MCP installer regressions against the installed HA
+        working-directory: config/custom_components/apporo_home_connect
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -B scripts/test_mcp.py
+
+  watchdog:
+    name: watchdog regression (portable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install isolated watchdog test dependencies
+        run: |
+          python -m venv .venv-watchdog-ci
+          .venv-watchdog-ci/bin/python -m pip install -r scripts/requirements-watchdog.txt
+      - name: Parse tracked Python source
+        run: |
+          .venv-watchdog-ci/bin/python - <<'PY'
+          import ast
+          from pathlib import Path
+          import subprocess
+
+          paths = subprocess.check_output(
+              ["git", "ls-files", "-z", "*.py"]
+          ).decode().split("\0")
+          for name in filter(None, paths):
+              ast.parse(Path(name).read_text(), filename=name)
+          PY
+      # Also runs the portable access_revocation tests (fake and real manager).
+      - name: Exercise real process lifecycle and exit notifications
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: .venv-watchdog-ci/bin/python -B scripts/test_watchdog.py
+      - name: Verify real loopback WebSocket cutoff and recovery
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: >-
+          .venv-watchdog-ci/bin/python -B scripts/probe_connector_transport.py
+          --output "${{ runner.temp }}/connector-transport-${{ github.run_id }}"

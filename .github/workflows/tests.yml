@@ -42,10 +42,22 @@ jobs:
           # tests/conftest.py imports custom_components.apporo_home_connect
           # from the directory three levels above itself.
           path: config/custom_components/apporo_home_connect
+      # Home Assistant pins its dependencies in package_constraints.txt, but a
+      # plain pip install ignores that file. Without it newer releases (for
+      # example habluetooth 10, which drops util.recover_adapter that the HA
+      # test fixtures patch) get installed and every test errors in setup.
       - name: Install pytest-homeassistant-custom-component
-        run: >-
-          python -m pip install --no-cache-dir
-          "pytest-homeassistant-custom-component==${{ matrix.phcc }}"
+        run: |
+          python - <<'PY'
+          import urllib.request
+          urllib.request.urlretrieve(
+              "https://raw.githubusercontent.com/home-assistant/core/"
+              "${{ matrix.homeassistant }}/homeassistant/package_constraints.txt",
+              "ha-constraints.txt",
+          )
+          PY
+          python -m pip install --no-cache-dir -c ha-constraints.txt \
+            "pytest-homeassistant-custom-component==${{ matrix.phcc }}"
       - name: Run tests/ (pytest.ini sets asyncio_mode = auto)
         working-directory: config/custom_components/apporo_home_connect
         run: pytest -ra
